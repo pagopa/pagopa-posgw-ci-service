@@ -1,0 +1,10 @@
+apiVersion: v2
+name: pagopa-posgw-ci-service
+description: PagoPA microservice that will be used by CI for pagoPA POS flow integration
+type: application
+version: 0.1.0
+appVersion: 0.1.0
+dependencies:
+  - name: microservice-chart
+    version: 8.6.0
+    repository: "https://pagopa.github.io/aks-microservice-chart-blueprint"
