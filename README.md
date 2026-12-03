@@ -11,7 +11,7 @@ PagoPA microservice that will be used by CI for pagoPA POS flow integration
 ## Api Documentation 📖
 
 See
-the [OpenAPI 3 here.](https://editor.swagger.io/?url=https://raw.githubusercontent.com/pagopa/pagopa-posgw-ci-service/main/api-spec/ci-service-api.yaml)
+the [OpenAPI 3 here.](https://editor.swagger.io/?url=https://raw.githubusercontent.com/pagopa/pagopa-posgw-ci-service/main/api-spec/v1/ci-service-api.yaml)
 
 ---
 
