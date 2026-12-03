@@ -8,12 +8,15 @@ import it.pagopa.generated.posgw.ci.service.v1.model.PosResponseDto
 import it.pagopa.generated.posgw.ci.service.v1.model.PosSessionRequestDto
 import it.pagopa.generated.posgw.ci.service.v1.model.PosSessionResponseDto
 import it.pagopa.generated.posgw.ci.service.v1.model.SessionStatusResponseDto
+import it.pagopa.posgw.ci.service.services.PosTerminalsService
+import it.pagopa.posgw.common.utils.LogTracingUtils
 import java.util.UUID
+import kotlinx.coroutines.reactive.awaitSingle
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
-class CiController : PosApi {
+class CiController(private val posTerminalsService: PosTerminalsService) : PosApi {
     override suspend fun ciCreatePosPayment(
         sessionId: UUID,
         xCorrelationId: UUID,
@@ -25,9 +28,18 @@ class CiController : PosApi {
     override suspend fun ciGetPosTerminalList(
         xCorrelationId: UUID,
         posSessionRequestDto: PosSessionRequestDto
-    ): ResponseEntity<PosResponseDto> {
-        TODO("Not yet implemented")
-    }
+    ): ResponseEntity<PosResponseDto> =
+        posTerminalsService
+            .getPosTerminalList(posSessionRequestDto, xCorrelationId)
+            .map { ResponseEntity.ok(it) }
+            .contextWrite {
+                LogTracingUtils.enrichContextMDC(
+                    mapOf(
+                        LogTracingUtils.Companion.AttributeKeys.CORRELATION_ID to
+                            xCorrelationId.toString()),
+                    it)
+            }
+            .awaitSingle()
 
     override suspend fun ciInitSession(
         xCorrelationId: UUID,

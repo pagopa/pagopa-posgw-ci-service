@@ -192,8 +192,44 @@ sourceSets {
   }
 }
 
+// pinned to the pagopa-infra PR #4155 head commit: switch to the release tag once it is merged
+tasks.register<GenerateTask>("psp-service-v1") {
+  description = "Generate psp-service API client"
+  group = "openapi-generation"
+  generatorName.set("java")
+  remoteInputSpec.set(
+    "https://raw.githubusercontent.com/pagopa/pagopa-infra/ac03131928753201d1996d39088f14a9ec005354/src/domains/posgw-app/api/posgw-psp-service/v1/_openapi.json.tpl"
+  )
+  outputDir.set(layout.buildDirectory.get().dir("generated").asFile.toString())
+  invokerPackage.set("it.pagopa.generated.posgw.pspservice.client")
+  apiPackage.set("it.pagopa.generated.posgw.pspservice.api")
+  modelPackage.set("it.pagopa.generated.posgw.pspservice.model")
+  generateApiDocumentation.set(false)
+  generateApiTests.set(false)
+  generateModelTests.set(false)
+  generateModelDocumentation.set(false)
+  library.set("webclient")
+  modelNameSuffix.set("Dto")
+  configOptions.set(
+    mapOf(
+      "useSpringBoot4" to "true",
+      "useJackson3" to "true",
+      "openApiNullable" to "false",
+      "useJakartaEe" to "true",
+      "dateLibrary" to "java8-localdatetime",
+      "reactive" to "true",
+      "hideGenerationTimestamp" to "true",
+      "enumPropertyNaming" to "MACRO_CASE",
+    )
+  )
+}
+
 tasks.named("compileKotlin") {
-  dependsOn("ci-service-v1")
+  dependsOn("ci-service-v1", "psp-service-v1")
+}
+
+tasks.named("compileJava") {
+  dependsOn("psp-service-v1")
 }
 
 /**
