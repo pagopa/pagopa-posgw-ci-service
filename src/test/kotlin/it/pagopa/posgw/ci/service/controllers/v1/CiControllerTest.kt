@@ -6,7 +6,7 @@ import it.pagopa.generated.posgw.ci.service.v1.model.PosSessionRequestDto
 import it.pagopa.generated.posgw.ci.service.v1.model.PosTerminalDto
 import it.pagopa.generated.posgw.ci.service.v1.model.PosTerminalStatusDto
 import it.pagopa.generated.posgw.ci.service.v1.model.PspInfoDto
-import it.pagopa.posgw.ci.service.client.PspServiceClient
+import it.pagopa.posgw.ci.service.client.PspServiceClient.Companion.Operation
 import it.pagopa.posgw.ci.service.exception.PspServiceClientException
 import it.pagopa.posgw.ci.service.exceptionhandler.ExceptionHandler
 import it.pagopa.posgw.ci.service.services.PosTerminalsService
@@ -82,8 +82,9 @@ class CiControllerTest {
                     PspServiceClientException(
                         description = "psp-service error",
                         httpStatusCode = HttpStatus.valueOf(status),
-                        operation =
-                            PspServiceClient.Companion.Operation.GET_POS_TERMINAL_LIST.name)))
+                        operation = Operation.GET_POS_TERMINAL_LIST.name,
+                        path = Operation.GET_POS_TERMINAL_LIST.path,
+                        organizationFiscalCode = "80001230456")))
 
         getPosTerminalList()
             .expectStatus()

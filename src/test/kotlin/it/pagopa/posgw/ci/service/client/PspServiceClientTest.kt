@@ -13,11 +13,13 @@ import it.pagopa.generated.posgw.pspservice.model.PosTerminalStatusDto
 import it.pagopa.generated.posgw.pspservice.model.PspInfoDto
 import it.pagopa.posgw.ci.service.client.PspServiceClient.Companion.Operation
 import it.pagopa.posgw.ci.service.exception.PspServiceClientException
+import it.pagopa.posgw.ci.service.utils.MdcCapturingAppender
 import java.net.InetSocketAddress
 import java.net.URI
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
@@ -34,6 +36,7 @@ import org.springframework.web.reactive.function.client.WebClientRequestExceptio
 import org.springframework.web.reactive.function.client.WebClientResponseException
 import reactor.core.publisher.Mono
 import reactor.test.StepVerifier
+import tools.jackson.databind.json.JsonMapper
 
 @SpringBootTest
 @TestPropertySource(locations = ["classpath:application.test.properties"])
@@ -230,5 +233,60 @@ class PspServiceClientTest {
                 }
                 .verify()
         }
+    }
+
+    private fun ctxDetails(event: MdcCapturingAppender.CapturedEvent) =
+        JsonMapper().readValue(event.mdc["ctx_details"], Map::class.java)
+
+    @Test
+    fun `Should write the OER I-O success log`() {
+        given(pspServiceApi.getPosTerminalList(correlationId, request))
+            .willReturn(Mono.just(PosResponseDto().terminals(emptyList())))
+
+        val events =
+            MdcCapturingAppender.attachTo(PspServiceClient::class.java.name).use {
+                pspServiceClient.getPosTerminalList(request, correlationId).block()
+                it.events
+            }
+
+        val event = events.single()
+        assertEquals("INFO", event.level)
+        assertEquals("POS terminal list retrieved successfully", event.message)
+        assertEquals("success", event.mdc["event_outcome"])
+        assertEquals(
+            mapOf(
+                "dependency" to "pos-interface-posgtw-service",
+                "path" to "/pos/terminals",
+                "organization_fiscal_code" to "80001230456",
+                "operation" to "GET_POS_TERMINAL_LIST",
+                "terminals_count" to "0"),
+            ctxDetails(event))
+    }
+
+    @Test
+    fun `Should write a single OER I-O failure log with the psp-service error`() {
+        val error = webClientError(503)
+
+        val events =
+            MdcCapturingAppender.attachTo(PspServiceClient::class.java.name).use {
+                failsWith(error).expectError(PspServiceClientException::class.java).verify()
+                it.events
+            }
+
+        val event = events.single()
+        assertEquals("ERROR", event.level)
+        assertEquals("Failed to retrieve POS terminal list", event.message)
+        assertEquals("failure", event.mdc["event_outcome"])
+        assertEquals(error.javaClass.name, event.mdc["error.type"])
+        assertEquals(error.message, event.mdc["error.message"])
+        assertTrue(event.mdc["error.stack_trace"].orEmpty().isNotBlank())
+        assertEquals(
+            mapOf(
+                "dependency" to "pos-interface-posgtw-service",
+                "path" to "/pos/terminals",
+                "http_status_code" to "502",
+                "organization_fiscal_code" to "80001230456",
+                "operation" to "GET_POS_TERMINAL_LIST"),
+            ctxDetails(event))
     }
 }

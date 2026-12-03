@@ -2,6 +2,7 @@ package it.pagopa.posgw.ci.service.exceptionhandler
 
 import it.pagopa.generated.posgw.ci.service.v1.model.ProblemJsonDto
 import it.pagopa.posgw.ci.service.exception.ApiError
+import it.pagopa.posgw.ci.service.exception.PspServiceClientException
 import it.pagopa.posgw.ci.service.exception.RestApiException
 import it.pagopa.posgw.common.utils.LogTracingUtils
 import org.slf4j.Logger
@@ -36,6 +37,11 @@ class ExceptionHandler {
         logFailure(e)
         return toResponse(e.toRestException())
     }
+
+    /** Not logged: PspServiceClient already wrote the single OER I/O log of the failed call */
+    @ExceptionHandler(PspServiceClientException::class)
+    fun handleException(e: PspServiceClientException): ResponseEntity<ProblemJsonDto> =
+        toResponse(e.toRestException())
 
     /** Fallback for unexpected errors: the exception details are logged but never exposed */
     @ExceptionHandler(Exception::class)

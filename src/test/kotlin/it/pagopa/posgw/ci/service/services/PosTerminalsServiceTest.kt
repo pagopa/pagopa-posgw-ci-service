@@ -98,7 +98,9 @@ class PosTerminalsServiceTest {
             PspServiceClientException(
                 description = "psp-service error",
                 httpStatusCode = HttpStatus.BAD_GATEWAY,
-                operation = PspServiceClient.Companion.Operation.GET_POS_TERMINAL_LIST.name)
+                operation = PspServiceClient.Companion.Operation.GET_POS_TERMINAL_LIST.name,
+                path = PspServiceClient.Companion.Operation.GET_POS_TERMINAL_LIST.path,
+                organizationFiscalCode = "80001230456")
         given(pspServiceClient.getPosTerminalList(expectedPspServiceRequest, correlationId))
             .willReturn(Mono.error(error))
 

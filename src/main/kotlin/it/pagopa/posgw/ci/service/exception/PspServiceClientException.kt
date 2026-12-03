@@ -6,6 +6,8 @@ class PspServiceClientException(
     val description: String,
     val httpStatusCode: HttpStatusCode,
     val operation: String,
+    val path: String,
+    val organizationFiscalCode: String,
     override val cause: Throwable? = null
 ) : ApiError(description) {
     override fun toRestException() =
