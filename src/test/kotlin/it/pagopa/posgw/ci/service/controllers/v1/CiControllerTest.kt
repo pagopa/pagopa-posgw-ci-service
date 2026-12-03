@@ -84,7 +84,8 @@ class CiControllerTest {
                         httpStatusCode = HttpStatus.valueOf(status),
                         operation = Operation.GET_POS_TERMINAL_LIST.name,
                         path = Operation.GET_POS_TERMINAL_LIST.path,
-                        organizationFiscalCode = "80001230456")))
+                        organizationFiscalCode = "80001230456",
+                        cause = RuntimeException("psp-service error"))))
 
         getPosTerminalList()
             .expectStatus()

@@ -37,7 +37,7 @@ class PspServiceClient(private val pspServiceApi: PagopaPosGatewayLayerApi) {
             .onErrorMap {
                 mapPspServiceError(it, Operation.GET_POS_TERMINAL_LIST, organizationFiscalCode)
             }
-            .doOnSuccess {
+            .doOnNext {
                 LogTracingUtils.loggerTracingUtils()
                     .dependency(LogTracingUtils.POS_INTERFACE_POSGTW)
                     .details(
@@ -46,7 +46,7 @@ class PspServiceClient(private val pspServiceApi: PagopaPosGatewayLayerApi) {
                             "organization_fiscal_code" to organizationFiscalCode,
                             "operation" to Operation.GET_POS_TERMINAL_LIST.name,
                             // empty list is a valid answer
-                            "terminals_count" to (it?.terminals?.size ?: 0).toString(),
+                            "terminals_count" to it.terminals.size.toString(),
                         ))
                     .success()
                     .logInfo(logger, "POS terminal list retrieved successfully")
@@ -69,7 +69,7 @@ class PspServiceClient(private val pspServiceApi: PagopaPosGatewayLayerApi) {
                     "operation" to e.operation))
             .failure()
             // OER requires error.type, error.message and error.stack_trace on every failure
-            .logWithStackTrace(logger, e.cause ?: e, message)
+            .logWithStackTrace(logger, e.cause, message)
 
     /**
      * 4xx (e.g. api key misconfiguration) are internal errors; 5xx and request errors are 502,

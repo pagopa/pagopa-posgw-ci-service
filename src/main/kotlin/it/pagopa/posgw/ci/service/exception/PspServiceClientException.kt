@@ -8,7 +8,7 @@ class PspServiceClientException(
     val operation: String,
     val path: String,
     val organizationFiscalCode: String,
-    override val cause: Throwable? = null
+    override val cause: Throwable
 ) : ApiError(description) {
     override fun toRestException() =
         RestApiException(

@@ -21,7 +21,8 @@ class ExceptionHandlerTests {
             httpStatusCode = HttpStatus.BAD_GATEWAY,
             operation = Operation.GET_POS_TERMINAL_LIST.name,
             path = Operation.GET_POS_TERMINAL_LIST.path,
-            organizationFiscalCode = "80001230456")
+            organizationFiscalCode = "80001230456",
+            cause = RuntimeException("psp-service error"))
 
     @Test
     fun `test handle a generic Exception`() {
