@@ -192,7 +192,7 @@ sourceSets {
   }
 }
 
-// pinned to the pagopa-infra PR #4155 head commit: switch to the release tag once it is merged
+// pinned to the pagopa-infra PR #4155: TODO switch to the release tag once merged
 tasks.register<GenerateTask>("psp-service-v1") {
   description = "Generate psp-service API client"
   group = "openapi-generation"
