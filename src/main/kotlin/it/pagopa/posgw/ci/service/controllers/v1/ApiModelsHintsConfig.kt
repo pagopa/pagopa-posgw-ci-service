@@ -13,26 +13,34 @@ import org.springframework.core.type.classreading.CachingMetadataReaderFactory
 
 // Spring AOT only registers the types it finds in the controller signatures. The subtypes of the
 // sealed navGenerationDetails are only named in Jackson's @JsonSubTypes and are resolved at runtime
-// through Kotlin reflection, so every generated model needs an explicit reflection hint
+// through Kotlin reflection, so every generated model needs an explicit reflection hint.
+// The psp-service client models are not in any controller signature at all
 class ApiModelsHintsConfig : RuntimeHintsRegistrar {
 
     override fun registerHints(hints: RuntimeHints, classLoader: ClassLoader?) {
         val resolver = PathMatchingResourcePatternResolver(classLoader)
         val metadataReaderFactory = CachingMetadataReaderFactory(resolver)
-        val resources =
-            resolver.getResources("classpath*:${DOCUMENTS_PACKAGE.replace('.', '/')}/**/*.class")
-        // fail the build rather than ship a native image that breaks on the first read
-        check(resources.isNotEmpty()) { "No classes found in $DOCUMENTS_PACKAGE" }
+        MODEL_PACKAGES.forEach { modelPackage ->
+            val resources =
+                resolver.getResources("classpath*:${modelPackage.replace('.', '/')}/**/*.class")
+            // fail the build rather than ship a native image that breaks on the first read
+            check(resources.isNotEmpty()) { "No classes found in $modelPackage" }
 
-        resources
-            .map { metadataReaderFactory.getMetadataReader(it).classMetadata }
-            .forEach {
-                hints.reflection().registerType(TypeReference.of(it.className), *MEMBER_CATEGORIES)
-            }
+            resources
+                .map { metadataReaderFactory.getMetadataReader(it).classMetadata }
+                .forEach {
+                    hints
+                        .reflection()
+                        .registerType(TypeReference.of(it.className), *MEMBER_CATEGORIES)
+                }
+        }
     }
 
     companion object {
-        const val DOCUMENTS_PACKAGE = "it.pagopa.generated.posgw.ci.service.v1.model"
+        val MODEL_PACKAGES =
+            listOf(
+                "it.pagopa.generated.posgw.ci.service.v1.model",
+                "it.pagopa.generated.posgw.pspservice.model")
 
         private val MEMBER_CATEGORIES =
             arrayOf(

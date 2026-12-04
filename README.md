@@ -54,11 +54,14 @@ cp .env.example .env
 If you want to customize the application environment, expand this table:
 
 <details>
-<summary> GPD environment variables </summary>
+<summary> psp-service environment variables </summary>
 
-| Variable name | Description | Type | default |
-|---------------|-------------|------|---------|
-| `---`         | ---         | ---  | ---     |
+| Variable name                    | Description                                                                                               | Type             | default                 |
+|----------------------------------|-----------------------------------------------------------------------------------------------------------|------------------|-------------------------|
+| `PSP_SERVICE_URI`                | Base URL of the psp-service API.                                                                          | URL              | `http://localhost:3003` |
+| `PSP_SERVICE_TIMEOUT`            | Maximum response timeout for psp-service requests, in milliseconds.                                       | Positive integer | `1000`                  |
+| `PSP_SERVICE_CONNECTION_TIMEOUT` | Maximum time to establish a connection to psp-service, in milliseconds.                                   | Positive integer | `1000`                  |
+| `PSP_SERVICE_API_KEY`            | Subscription key sent in the `Ocp-Apim-Subscription-Key` header; use a valid environment-specific secret. | String (secret)  | `primary-key`           |
 
 These are example values from `.env.example`, not application defaults. The application requires all four variables to
 be set.
