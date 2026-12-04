@@ -1,0 +1,177 @@
+{
+  "info": {
+    "_postman_id": "747f6313-dbdf-4eea-b140-d4f48eca6cb6",
+    "name": "CI Service",
+    "description": "pagoPA POS gateway CI layer API, run against posgw-local with psp-service-mock",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Get the POS terminal list",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"[pagopa-posgw-ci-service] Get the POS terminal list\", () => {",
+              "    pm.response.to.have.status(200);",
+              "    const terminals = pm.response.json().terminals.map(t => ({ id: t.id, status: t.status, statusCode: t.statusCode ?? null }));",
+              "    // static list served by psp-service-mock",
+              "    pm.expect(terminals).to.eql([",
+              "        { id: \"POS00001\", status: \"AVAILABLE\", statusCode: null },",
+              "        { id: \"POS00002\", status: \"UNAVAILABLE\", statusCode: \"S0002\" },",
+              "        { id: \"POS00003\", status: \"MAINTENANCE\", statusCode: \"S0003\" }",
+              "    ]);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "x-correlation-id",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"psp\": {\n    \"id\": \"PSP_001\",\n    \"broker\": \"INT_123\",\n    \"channel\": \"CANALE_POS\"\n  },\n  \"creditorInstitution\": {\n    \"fiscalCode\": \"{{CI_FISCAL_CODE}}\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{HOSTNAME}}/{{BASE_PATH}}/pos/terminals",
+          "host": [
+            "{{HOSTNAME}}"
+          ],
+          "path": [
+            "{{BASE_PATH}}",
+            "pos",
+            "terminals"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get the POS terminal list without x-correlation-id",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"[pagopa-posgw-ci-service] Get the POS terminal list without x-correlation-id\", () => {",
+              "    pm.response.to.have.status(400);",
+              "    pm.expect(pm.response.json().status).to.eql(400);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"psp\": {\n    \"id\": \"PSP_001\",\n    \"broker\": \"INT_123\",\n    \"channel\": \"CANALE_POS\"\n  },\n  \"creditorInstitution\": {\n    \"fiscalCode\": \"{{CI_FISCAL_CODE}}\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{HOSTNAME}}/{{BASE_PATH}}/pos/terminals",
+          "host": [
+            "{{HOSTNAME}}"
+          ],
+          "path": [
+            "{{BASE_PATH}}",
+            "pos",
+            "terminals"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get the POS terminal list with an invalid fiscal code",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"[pagopa-posgw-ci-service] Get the POS terminal list with an invalid fiscal code\", () => {",
+              "    pm.response.to.have.status(400);",
+              "    pm.expect(pm.response.json().status).to.eql(400);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "x-correlation-id",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"psp\": {\n    \"id\": \"PSP_001\",\n    \"broker\": \"INT_123\",\n    \"channel\": \"CANALE_POS\"\n  },\n  \"creditorInstitution\": {\n    \"fiscalCode\": \"7777777\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{HOSTNAME}}/{{BASE_PATH}}/pos/terminals",
+          "host": [
+            "{{HOSTNAME}}"
+          ],
+          "path": [
+            "{{BASE_PATH}}",
+            "pos",
+            "terminals"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
