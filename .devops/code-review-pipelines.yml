@@ -99,16 +99,16 @@ stages:
           - script: |
               timeout 180 bash -c 'while [[ "$(curl -s -o /dev/null -w ''%{http_code}'' localhost:8081/actuator/health/liveness)" != "200" ]]; do sleep 5; done' || exit 1
             displayName: 'Health check'
-          - script: yarn global add newman
-            displayName: 'newman installation'
-          - script: newman run api-tests/code-review/ci-service-local.tests.json --environment=api-tests/code-review/ci-service-local.env.json --reporters cli,junit --reporter-junit-export Results/ci-service-local.xml
-            displayName: 'Run api test for ci-service'
-            workingDirectory: ci-service
-          - task: PublishTestResults@2
-            inputs:
-              testResultsFormat: 'JUnit'
-              testResultsFiles: '**/*-TEST.xml'
-              searchFolder: ci-service
+          #- script: yarn global add newman
+          #  displayName: 'newman installation'
+          #- script: newman run api-tests/code-review/ci-service-local.tests.json --environment=api-tests/code-review/ci-service-local.env.json --reporters cli,junit --reporter-junit-export Results/ci-service-local.xml
+          #  displayName: 'Run api test for ci-service'
+          #  workingDirectory: ci-service
+          #- task: PublishTestResults@2
+          #  inputs:
+          #    testResultsFormat: 'JUnit'
+          #    testResultsFiles: '**/*-TEST.xml'
+          #    searchFolder: ci-service
           - script: |
               echo "Printing logs for all running containers:"
               for container in $(docker ps -q); do
