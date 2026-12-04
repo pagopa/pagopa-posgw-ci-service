@@ -1,5 +1,6 @@
 variables:
-  BRANCH_NAME: $[ replace(variables['System.PullRequest.SourceBranch'], 'refs/heads/', '') ]
+  # manual runs have no PR source branch: fall back to the branch being run
+  BRANCH_NAME: $[ coalesce(replace(variables['System.PullRequest.SourceBranch'], 'refs/heads/', ''), replace(variables['Build.SourceBranch'], 'refs/heads/', '')) ]
   GRADLE_USER_HOME: $(Pipeline.Workspace)/.gradle
 trigger:
   branches:
