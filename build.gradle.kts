@@ -47,7 +47,7 @@ object Deps {
 }
 
 // posgw-common library version
-val posgwCommonVersion = "1.3.0"
+val posgwCommonVersion = "1.3.2"
 
 dependencies {
   // Open telemetry instrumentation

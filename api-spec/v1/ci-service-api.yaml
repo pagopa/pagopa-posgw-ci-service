@@ -65,6 +65,10 @@ paths:
                 detail: Bad Request
         "401":
           description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemJson'
         "404":
           description: No result found
           content:
@@ -136,6 +140,10 @@ paths:
                 detail: Bad Request
         "401":
           description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemJson'
         "500":
           description: Internal server error
           content:
@@ -196,6 +204,10 @@ paths:
                 detail: Bad Request
         "401":
           description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemJson'
         "404":
           description: Not found
           content:
@@ -286,6 +298,10 @@ paths:
                 detail: Bad Request
         "401":
           description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemJson'
         "404":
           description: Not found
           content:
@@ -370,6 +386,10 @@ paths:
                 detail: Bad request
         "401":
           description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemJson'
         "404":
           description: Not found
           content:
