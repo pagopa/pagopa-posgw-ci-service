@@ -192,13 +192,12 @@ sourceSets {
   }
 }
 
-// pinned to the pagopa-infra PR #4155: TODO switch to the release tag once merged
 tasks.register<GenerateTask>("psp-service-v1") {
   description = "Generate psp-service API client"
   group = "openapi-generation"
   generatorName.set("java")
   remoteInputSpec.set(
-    "https://raw.githubusercontent.com/pagopa/pagopa-infra/ac03131928753201d1996d39088f14a9ec005354/src/domains/posgw-app/api/posgw-psp-service/v1/_openapi.json.tpl"
+    "https://raw.githubusercontent.com/pagopa/pagopa-infra/v1.984.0/src/domains/posgw-app/api/posgw-psp-service/v1/_openapi.json.tpl"
   )
   outputDir.set(layout.buildDirectory.get().dir("generated").asFile.toString())
   invokerPackage.set("it.pagopa.generated.posgw.pspservice.client")
