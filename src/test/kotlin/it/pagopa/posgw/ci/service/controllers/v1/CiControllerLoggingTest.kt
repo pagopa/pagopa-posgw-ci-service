@@ -82,14 +82,14 @@ class CiControllerLoggingTest {
     }
 
     @Test
-    fun `Should log the psp-service failure once with correlation id and event action`() {
+    fun `Should log the psp-service failure once in the handler with correlation id and event action`() {
         val (clientEvents, handlerEvents) =
             withPspServiceServer({ respond(it, 503, "{}") }) { callAndCaptureLogs(502) }
 
-        val event = clientEvents.single()
+        val event = handlerEvents.single()
         assertEquals("failure", event.mdc["event_outcome"])
         assertEquals(correlationId.toString(), event.mdc["correlation_id"])
         assertEquals("POST /pos/terminals", event.mdc["event_action"])
-        assertTrue(handlerEvents.isEmpty())
+        assertTrue(clientEvents.isEmpty())
     }
 }

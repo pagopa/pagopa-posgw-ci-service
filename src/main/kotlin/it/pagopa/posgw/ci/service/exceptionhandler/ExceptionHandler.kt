@@ -38,10 +38,22 @@ class ExceptionHandler {
         return toResponse(e.toRestException())
     }
 
-    /** Not logged: PspServiceClient already wrote the single OER I/O log of the failed call */
+    /** OER I/O failure log of the psp-service call */
     @ExceptionHandler(PspServiceClientException::class)
-    fun handleException(e: PspServiceClientException): ResponseEntity<ProblemJsonDto> =
-        toResponse(e.toRestException())
+    fun handleException(e: PspServiceClientException): ResponseEntity<ProblemJsonDto> {
+        LogTracingUtils.loggerTracingUtils()
+            .dependency(LogTracingUtils.POS_INTERFACE_POSGTW)
+            .details(
+                mapOf(
+                    "path" to e.path,
+                    "http_status_code" to e.httpStatusCode.value().toString(),
+                    "organization_fiscal_code" to e.organizationFiscalCode,
+                    "operation" to e.operation))
+            .failure()
+            // error.* from the psp-service error, not from the wrapping exception
+            .logWithStackTrace(logger, e.cause, "Failed to invoke psp-service")
+        return toResponse(e.toRestException())
+    }
 
     /** Fallback for unexpected errors: the exception details are logged but never exposed */
     @ExceptionHandler(Exception::class)

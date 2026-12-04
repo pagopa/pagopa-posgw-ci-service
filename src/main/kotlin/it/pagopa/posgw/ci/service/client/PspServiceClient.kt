@@ -51,25 +51,8 @@ class PspServiceClient(private val pspServiceApi: PagopaPosGatewayLayerApi) {
                     .success()
                     .logInfo(logger, "POS terminal list retrieved successfully")
             }
-            // logged here, not in the ExceptionHandler, to keep correlation_id from the request
-            // context
-            .doOnError(PspServiceClientException::class.java) {
-                logFailure(it, "Failed to retrieve POS terminal list")
-            }
+        // failures are logged by the ExceptionHandler
     }
-
-    private fun logFailure(e: PspServiceClientException, message: String) =
-        LogTracingUtils.loggerTracingUtils()
-            .dependency(LogTracingUtils.POS_INTERFACE_POSGTW)
-            .details(
-                mapOf(
-                    "path" to e.path,
-                    "http_status_code" to e.httpStatusCode.value().toString(),
-                    "organization_fiscal_code" to e.organizationFiscalCode,
-                    "operation" to e.operation))
-            .failure()
-            // OER requires error.type, error.message and error.stack_trace on every failure
-            .logWithStackTrace(logger, e.cause, message)
 
     /**
      * 4xx (e.g. api key misconfiguration) are internal errors; 5xx and request errors are 502,

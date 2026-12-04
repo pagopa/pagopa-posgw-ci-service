@@ -9,7 +9,6 @@ import it.pagopa.generated.posgw.ci.service.v1.model.PosSessionRequestDto
 import it.pagopa.generated.posgw.ci.service.v1.model.PosSessionResponseDto
 import it.pagopa.generated.posgw.ci.service.v1.model.SessionStatusResponseDto
 import it.pagopa.posgw.ci.service.services.PosTerminalsService
-import it.pagopa.posgw.common.utils.LogTracingUtils
 import java.util.UUID
 import kotlinx.coroutines.reactive.awaitSingle
 import org.springframework.http.ResponseEntity
@@ -32,13 +31,6 @@ class CiController(private val posTerminalsService: PosTerminalsService) : PosAp
         posTerminalsService
             .getPosTerminalList(posSessionRequestDto, xCorrelationId)
             .map { ResponseEntity.ok(it) }
-            .contextWrite {
-                LogTracingUtils.enrichContextMDC(
-                    mapOf(
-                        LogTracingUtils.Companion.AttributeKeys.CORRELATION_ID to
-                            xCorrelationId.toString()),
-                    it)
-            }
             .awaitSingle()
 
     override suspend fun ciInitSession(

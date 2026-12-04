@@ -264,29 +264,15 @@ class PspServiceClientTest {
     }
 
     @Test
-    fun `Should write a single OER I-O failure log with the psp-service error`() {
-        val error = webClientError(503)
-
+    fun `Should not log failures, left to the ExceptionHandler`() {
         val events =
             MdcCapturingAppender.attachTo(PspServiceClient::class.java.name).use {
-                failsWith(error).expectError(PspServiceClientException::class.java).verify()
+                failsWith(webClientError(503))
+                    .expectError(PspServiceClientException::class.java)
+                    .verify()
                 it.events
             }
 
-        val event = events.single()
-        assertEquals("ERROR", event.level)
-        assertEquals("Failed to retrieve POS terminal list", event.message)
-        assertEquals("failure", event.mdc["event_outcome"])
-        assertEquals(error.javaClass.name, event.mdc["error.type"])
-        assertEquals(error.message, event.mdc["error.message"])
-        assertTrue(event.mdc["error.stack_trace"].orEmpty().isNotBlank())
-        assertEquals(
-            mapOf(
-                "dependency" to "pos-interface-posgtw-service",
-                "path" to "/pos/terminals",
-                "http_status_code" to "502",
-                "organization_fiscal_code" to "80001230456",
-                "operation" to "GET_POS_TERMINAL_LIST"),
-            ctxDetails(event))
+        assertTrue(events.isEmpty())
     }
 }

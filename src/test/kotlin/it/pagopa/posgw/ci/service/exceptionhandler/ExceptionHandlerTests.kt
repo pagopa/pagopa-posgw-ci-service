@@ -4,12 +4,14 @@ import it.pagopa.posgw.ci.service.client.PspServiceClient.Companion.Operation
 import it.pagopa.posgw.ci.service.exception.PspServiceClientException
 import it.pagopa.posgw.ci.service.exception.RestApiException
 import it.pagopa.posgw.ci.service.utils.MdcCapturingAppender
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.junit.jupiter.api.Test
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.web.server.ServerWebInputException
 import org.springframework.web.server.UnsupportedMediaTypeStatusException
+import tools.jackson.databind.json.JsonMapper
 
 class ExceptionHandlerTests {
 
@@ -40,14 +42,29 @@ class ExceptionHandlerTests {
     }
 
     @Test
-    fun `test not log a PspServiceClientException already logged by the client`() {
+    fun `test write a single OER I-O failure log for a PspServiceClientException`() {
+        val exception = pspServiceClientException()
         val events =
             MdcCapturingAppender.attachTo(ExceptionHandler::class.java.name).use {
-                exceptionHandler.handleException(pspServiceClientException())
+                exceptionHandler.handleException(exception)
                 it.events
             }
 
-        assertTrue(events.isEmpty())
+        val event = events.single()
+        assertEquals("ERROR", event.level)
+        assertEquals("Failed to invoke psp-service", event.message)
+        assertEquals("failure", event.mdc["event_outcome"])
+        assertEquals(exception.cause.javaClass.name, event.mdc["error.type"])
+        assertEquals(exception.cause.message, event.mdc["error.message"])
+        assertTrue(event.mdc["error.stack_trace"].orEmpty().isNotBlank())
+        assertEquals(
+            mapOf(
+                "dependency" to "pos-interface-posgtw-service",
+                "path" to "/pos/terminals",
+                "http_status_code" to "502",
+                "organization_fiscal_code" to "80001230456",
+                "operation" to "GET_POS_TERMINAL_LIST"),
+            JsonMapper().readValue(event.mdc["ctx_details"], Map::class.java))
     }
 
     @Test
