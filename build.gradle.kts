@@ -47,7 +47,8 @@ object Deps {
 }
 
 // posgw-common library version
-val posgwCommonVersion = "1.3.2"
+// TODO: snapshot of pagopa-posgw-common PR #24 (correlation id filter), switch to its release
+val posgwCommonVersion = "1.3.2-CHK-5174-add-correlation-id-to-context-SNAPSHOT-2a79296"
 
 dependencies {
   // Open telemetry instrumentation
