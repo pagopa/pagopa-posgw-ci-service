@@ -2,6 +2,7 @@ package it.pagopa.posgw.ci.service.exceptionhandler
 
 import it.pagopa.generated.posgw.ci.service.v1.model.ProblemJsonDto
 import it.pagopa.posgw.ci.service.exception.ApiError
+import it.pagopa.posgw.ci.service.exception.PspServiceClientException
 import it.pagopa.posgw.ci.service.exception.RestApiException
 import it.pagopa.posgw.common.utils.LogTracingUtils
 import org.slf4j.Logger
@@ -34,6 +35,23 @@ class ExceptionHandler {
     @ExceptionHandler(ApiError::class)
     fun handleException(e: ApiError): ResponseEntity<ProblemJsonDto> {
         logFailure(e)
+        return toResponse(e.toRestException())
+    }
+
+    /** OER I/O failure log of the psp-service call */
+    @ExceptionHandler(PspServiceClientException::class)
+    fun handleException(e: PspServiceClientException): ResponseEntity<ProblemJsonDto> {
+        LogTracingUtils.loggerTracingUtils()
+            .dependency(LogTracingUtils.POS_INTERFACE_POSGTW)
+            .details(
+                mapOf(
+                    "path" to e.path,
+                    "http_status_code" to e.httpStatusCode.value().toString(),
+                    "organization_fiscal_code" to e.organizationFiscalCode,
+                    "operation" to e.operation))
+            .failure()
+            // error.* from the psp-service error, not from the wrapping exception
+            .logWithStackTrace(logger, e.cause, "Failed to invoke psp-service")
         return toResponse(e.toRestException())
     }
 
