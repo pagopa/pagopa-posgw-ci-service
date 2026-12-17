@@ -11,6 +11,7 @@ import it.pagopa.generated.posgw.ci.service.v1.model.SessionStatusResponseDto
 import it.pagopa.posgw.ci.service.services.PosTerminalsService
 import java.util.UUID
 import kotlinx.coroutines.reactive.awaitSingle
+import org.slf4j.Logger
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.RestController
 
@@ -37,9 +38,11 @@ class CiController(private val posTerminalsService: PosTerminalsService) : PosAp
         xCorrelationId: UUID,
         posSessionRequestDto: PosSessionRequestDto,
         includeTerminals: Boolean?
-    ): ResponseEntity<PosSessionResponseDto> {
-        TODO("Not yet implemented")
-    }
+    ): ResponseEntity<PosSessionResponseDto> =
+        posTerminalsService
+            .initSession(posSessionRequestDto, includeTerminals, xCorrelationId)
+            .map { ResponseEntity.ok(it) }
+            .awaitSingle()
 
     override suspend fun ciNotifyAuthorizationOutcome(
         sessionId: UUID,

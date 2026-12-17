@@ -20,15 +20,15 @@ fun PosSessionRequestDto.toPspServiceRequest(): PspServicePosSessionRequestDto =
                 .workstation(creditorInstitution.workstation))
 
 fun PspServicePosResponseDto.toCiResponse(): PosResponseDto =
-    PosResponseDto(
-        terminals =
-            terminals.map {
-                PosTerminalDto(
-                    id = it.id,
-                    description = it.description,
-                    status = PosTerminalStatusDto.forValue(it.status.value),
-                    statusCode =
-                        it.statusCode?.let { code ->
-                            PosTerminalStatusCodeDto.forValue(code.value)
-                        })
+    PosResponseDto(terminals = toPosTerminalDto())
+
+fun PspServicePosResponseDto.toPosTerminalDto(): List<PosTerminalDto> = terminals.map {
+    PosTerminalDto(
+        id = it.id,
+        description = it.description,
+        status = PosTerminalStatusDto.forValue(it.status.value),
+        statusCode =
+            it.statusCode?.let { code ->
+                PosTerminalStatusCodeDto.forValue(code.value)
             })
+}
