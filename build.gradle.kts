@@ -9,7 +9,7 @@ plugins {
   id("org.graalvm.buildtools.native") version "1.1.1"
   id("com.diffplug.spotless") version "8.9.0"
   id("com.dipien.semantic-version") version "2.0.0" apply false
-  id("org.openapi.generator") version "7.27.0"
+  id("org.openapi.generator") version "7.28.0"
   id("org.sonarqube") version "7.5.0.8588"
   jacoco
 }
@@ -66,6 +66,7 @@ dependencies {
   implementation("org.jetbrains.kotlin:kotlin-reflect")
   implementation("org.jetbrains.kotlinx:kotlinx-coroutines-reactor")
   implementation("tools.jackson.module:jackson-module-kotlin")
+  implementation("jakarta.annotation:jakarta.annotation-api")
   implementation(
     "io.swagger.core.v3:swagger-annotations-jakarta:${Deps.SWAGGER_ANNOTATIONS_VERSION}"
   )
@@ -188,14 +189,13 @@ tasks.register<GenerateTask>("ci-service-v1") {
 sourceSets {
   named("main") {
     kotlin.srcDir(layout.buildDirectory.dir("generated/src/main/kotlin"))
-    java.srcDir(layout.buildDirectory.dir("generated/src/main/java"))
   }
 }
 
 tasks.register<GenerateTask>("psp-service-v1") {
   description = "Generate psp-service API client"
   group = "openapi-generation"
-  generatorName.set("java")
+  generatorName.set("kotlin")
   remoteInputSpec.set(
     "https://raw.githubusercontent.com/pagopa/pagopa-infra/v1.984.0/src/domains/posgw-app/api/posgw-psp-service/v1/_openapi.json.tpl"
   )
@@ -207,24 +207,53 @@ tasks.register<GenerateTask>("psp-service-v1") {
   generateApiTests.set(false)
   generateModelTests.set(false)
   generateModelDocumentation.set(false)
-  library.set("webclient")
+  library.set("jvm-spring-webclient")
   modelNameSuffix.set("Dto")
   configOptions.set(
     mapOf(
       "useSpringBoot4" to "true",
       "useJackson3" to "true",
-      "openApiNullable" to "false",
+      "serializationLibrary" to "jackson",
       "useJakartaEe" to "true",
-      "dateLibrary" to "java8-localdatetime",
-      "reactive" to "true",
-      "hideGenerationTimestamp" to "true",
-      "enumPropertyNaming" to "MACRO_CASE",
+      "dateLibrary" to "java8",
+      "enumPropertyNaming" to "UPPERCASE",
+    )
+  )
+}
+
+tasks.register<GenerateTask>("transaction-handler-v1") {
+  description = "Generate transaction-handler API client"
+  group = "openapi-generation"
+  generatorName.set("kotlin")
+  remoteInputSpec.set(
+    // TODO: change with main ref after merge of CHK-5194-post-session-implementation of
+    // https://github.com/pagopa/pagopa-posgw-transactions-handler/tree/CHK-5194-post-session-implementation
+    "https://raw.githubusercontent.com/pagopa/pagopa-posgw-transactions-handler/refs/heads/CHK-5194-post-session-implementation/api-spec/transactions-handler-api.yaml"
+  )
+  outputDir.set(layout.buildDirectory.get().dir("generated").asFile.toString())
+  packageName.set("it.pagopa.posgw.commons.generated.transactionhandler.v1")
+  apiPackage.set("it.pagopa.posgw.commons.generated.transactionhandler.v1.api")
+  modelPackage.set("it.pagopa.posgw.commons.generated.transactionhandler.v1.dto")
+  generateApiDocumentation.set(false)
+  generateApiTests.set(false)
+  generateModelTests.set(false)
+  generateModelDocumentation.set(false)
+  library.set("jvm-spring-webclient")
+  modelNameSuffix.set("Dto")
+  configOptions.set(
+    mapOf(
+      "useSpringBoot4" to "true",
+      "useJackson3" to "true",
+      "serializationLibrary" to "jackson",
+      "useJakartaEe" to "true",
+      "dateLibrary" to "java8",
+      "enumPropertyNaming" to "UPPERCASE",
     )
   )
 }
 
 tasks.named("compileKotlin") {
-  dependsOn("ci-service-v1", "psp-service-v1")
+  dependsOn("ci-service-v1", "psp-service-v1", "transaction-handler-v1")
 }
 
 tasks.named("compileJava") {
