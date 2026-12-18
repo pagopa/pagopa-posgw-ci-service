@@ -5,6 +5,7 @@ import it.pagopa.posgw.ci.service.exception.ApiError
 import it.pagopa.posgw.ci.service.exception.PspServiceClientException
 import it.pagopa.posgw.ci.service.exception.RestApiException
 import it.pagopa.posgw.ci.service.exception.TerminalsNotFoundException
+import it.pagopa.posgw.ci.service.exception.TransactionHandlerClientException
 import it.pagopa.posgw.common.utils.LogTracingUtils
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -53,6 +54,23 @@ class ExceptionHandler {
             .failure()
             // error.* from the psp-service error, not from the wrapping exception
             .logWithStackTrace(logger, e.cause, "Failed to invoke psp-service")
+        return toResponse(e.toRestException())
+    }
+
+    /** OER I/O failure log of the transaction-handler call */
+    @ExceptionHandler(TransactionHandlerClientException::class)
+    fun handleException(e: TransactionHandlerClientException): ResponseEntity<ProblemJsonDto> {
+        LogTracingUtils.loggerTracingUtils()
+            .dependency(LogTracingUtils.TRANSACTION_HANDLER_POSGTW_DEPENDENCY)
+            .details(
+                mapOf(
+                    "path" to e.path,
+                    "http_status_code" to e.httpStatusCode.value().toString(),
+                    "organization_fiscal_code" to e.organizationFiscalCode,
+                    "operation" to e.operation))
+            .failure()
+            // error.* from the transaction-handler error, not from the wrapping exception
+            .logWithStackTrace(logger, e.cause, "Failed to invoke transaction-handler")
         return toResponse(e.toRestException())
     }
 
