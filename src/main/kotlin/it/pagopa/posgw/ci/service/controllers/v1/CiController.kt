@@ -11,7 +11,6 @@ import it.pagopa.generated.posgw.ci.service.v1.model.SessionStatusResponseDto
 import it.pagopa.posgw.ci.service.services.PosTerminalsService
 import java.util.UUID
 import kotlinx.coroutines.reactive.awaitSingle
-import org.slf4j.Logger
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.RestController
 

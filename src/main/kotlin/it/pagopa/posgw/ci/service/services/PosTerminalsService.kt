@@ -3,10 +3,14 @@ package it.pagopa.posgw.ci.service.services
 import it.pagopa.generated.posgw.ci.service.v1.model.PosResponseDto
 import it.pagopa.generated.posgw.ci.service.v1.model.PosSessionRequestDto
 import it.pagopa.generated.posgw.ci.service.v1.model.PosSessionResponseDto
+import it.pagopa.generated.posgw.ci.service.v1.model.PosTerminalDto
+import it.pagopa.generated.posgw.ci.service.v1.model.PosTerminalStatusCodeDto
+import it.pagopa.generated.posgw.ci.service.v1.model.PosTerminalStatusDto
 import it.pagopa.posgw.ci.service.client.PspServiceClient
+import it.pagopa.posgw.ci.service.client.TransactionHandlerClient
 import it.pagopa.posgw.ci.service.exception.TerminalsNotFoundException
 import it.pagopa.posgw.ci.service.mapper.toCiResponse
-import it.pagopa.posgw.ci.service.mapper.toPosTerminalDto
+import it.pagopa.posgw.ci.service.mapper.toPosSessionRequestTransactionHandlerDto
 import it.pagopa.posgw.ci.service.mapper.toPspServiceRequest
 import java.util.UUID
 import kotlin.collections.emptyList
@@ -16,6 +20,7 @@ import reactor.core.publisher.Mono
 @Service
 class PosTerminalsService(
     private val pspServiceClient: PspServiceClient,
+    private val transactionHandlerClient: TransactionHandlerClient
 ) {
 
     fun getPosTerminalList(
@@ -31,28 +36,42 @@ class PosTerminalsService(
         includeTerminals: Boolean?,
         xCorrelationId: UUID
     ): Mono<PosSessionResponseDto> =
-        Mono.justOrEmpty(includeTerminals)
-            .filter { it }
+        pspServiceClient
+            .getPosTerminalList(posSessionRequestDto.toPspServiceRequest(), xCorrelationId)
+            .filter { it.terminals.isNotEmpty() }
+            .switchIfEmpty(
+                // If the list is empty, 404 error will be returned
+                Mono.error(
+                    TerminalsNotFoundException(
+                        "Terminal list is empty",
+                        posSessionRequestDto.creditorInstitution.fiscalCode)))
             .flatMap {
-                pspServiceClient
-                    .getPosTerminalList(posSessionRequestDto.toPspServiceRequest(), xCorrelationId)
-                    .filter { it.toPosTerminalDto().isNotEmpty() }
-                    .switchIfEmpty(
-                        // If the list is empty, 404 error will be returned
-                        Mono.error(
-                            TerminalsNotFoundException(
-                                "Terminal list is empty",
-                                posSessionRequestDto.creditorInstitution.fiscalCode)))
-                    .map { posResponse ->
-                        posResponse.toPosTerminalDto()
+                val terminals = it.terminals
+                val terminalsIdsList = terminals.map { terminal -> terminal.id }
+                val posRequestTransactionHandler =
+                    posSessionRequestDto.toPosSessionRequestTransactionHandlerDto(terminalsIdsList)
+                transactionHandlerClient
+                    .createSession(posRequestTransactionHandler, xCorrelationId)
+                    .map { transactionHandlerResponse ->
+                        if (includeTerminals != null && includeTerminals) {
+                            PosSessionResponseDto(
+                                sessionId = transactionHandlerResponse.sessionId,
+                                terminals =
+                                    terminals.map { t ->
+                                        PosTerminalDto(
+                                            id = t.id,
+                                            description = t.description,
+                                            status = PosTerminalStatusDto.forValue(t.status.value),
+                                            statusCode =
+                                                PosTerminalStatusCodeDto.forValue(t.status.value))
+                                    })
+                        } else {
+                            // If includeTerminals is false or null, return an empty list of
+                            // terminals
+                            PosSessionResponseDto(
+                                sessionId = transactionHandlerResponse.sessionId,
+                                terminals = emptyList())
+                        }
                     }
-            }
-            .switchIfEmpty(Mono.just(emptyList()))
-            // TODO: initSession to transactionHandler to get transactionId
-            .map {
-                PosSessionResponseDto(
-                    sessionId = UUID.randomUUID(), // TODO: change with transactionId from
-                    // transactionHandler
-                    terminals = it)
             }
 }
