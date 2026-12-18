@@ -231,9 +231,9 @@ tasks.register<GenerateTask>("transaction-handler-v1") {
     "https://raw.githubusercontent.com/pagopa/pagopa-posgw-transactions-handler/refs/heads/CHK-5194-post-session-implementation/api-spec/transactions-handler-api.yaml"
   )
   outputDir.set(layout.buildDirectory.get().dir("generated").asFile.toString())
-  packageName.set("it.pagopa.posgw.commons.generated.transactionhandler.v1")
-  apiPackage.set("it.pagopa.posgw.commons.generated.transactionhandler.v1.api")
-  modelPackage.set("it.pagopa.posgw.commons.generated.transactionhandler.v1.dto")
+  packageName.set("it.pagopa.generated.posgw.transactionhandler.v1")
+  apiPackage.set("it.pagopa.generated.posgw.transactionhandler.v1.api")
+  modelPackage.set("it.pagopa.generated.posgw.transactionhandler.v1.dto")
   generateApiDocumentation.set(false)
   generateApiTests.set(false)
   generateModelTests.set(false)
