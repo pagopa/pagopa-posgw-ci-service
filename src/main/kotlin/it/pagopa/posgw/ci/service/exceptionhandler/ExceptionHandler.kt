@@ -111,7 +111,7 @@ class ExceptionHandler {
         LogTracingUtils.loggerTracingUtils()
             .failure()
             .dependency(LogTracingUtils.POS_INTERFACE_POSGTW)
-            .details(mapOf("psp_id" to e.pspId))
+            .details(mapOf("psp_id" to e.pspId, "ci_fiscal_code" to e.ciFiscalCode))
             .logError(
                 logger,
                 e,

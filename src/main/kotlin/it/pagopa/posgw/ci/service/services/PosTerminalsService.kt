@@ -12,8 +12,11 @@ import it.pagopa.posgw.ci.service.exception.TerminalsNotFoundException
 import it.pagopa.posgw.ci.service.mapper.toCiResponse
 import it.pagopa.posgw.ci.service.mapper.toPosSessionRequestTransactionHandlerDto
 import it.pagopa.posgw.ci.service.mapper.toPspServiceRequest
+import it.pagopa.posgw.common.utils.LogTracingUtils
 import java.util.UUID
 import kotlin.collections.emptyList
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import reactor.core.publisher.Mono
 
@@ -22,6 +25,8 @@ class PosTerminalsService(
     private val pspServiceClient: PspServiceClient,
     private val transactionHandlerClient: TransactionHandlerClient
 ) {
+
+    val logger: Logger = LoggerFactory.getLogger(javaClass.name)
 
     fun getPosTerminalList(
         request: PosSessionRequestDto,
@@ -44,6 +49,7 @@ class PosTerminalsService(
                 Mono.error(
                     TerminalsNotFoundException(
                         "Terminal list is empty",
+                        posSessionRequestDto.psp.id,
                         posSessionRequestDto.creditorInstitution.fiscalCode)))
             .flatMap {
                 val terminals = it.terminals
@@ -75,5 +81,17 @@ class PosTerminalsService(
                                 terminals = emptyList())
                         }
                     }
+            }
+            .doOnNext {
+                LogTracingUtils.loggerTracingUtils()
+                    .dependency(LogTracingUtils.TRANSACTION_HANDLER_POSGTW_DEPENDENCY)
+                    .details(
+                        mapOf(
+                            "psp_id" to posSessionRequestDto.psp.id,
+                            "organization_fiscal_code" to
+                                posSessionRequestDto.creditorInstitution.fiscalCode,
+                        ))
+                    .success()
+                    .logInfo(logger, "POS session created successfully")
             }
 }
