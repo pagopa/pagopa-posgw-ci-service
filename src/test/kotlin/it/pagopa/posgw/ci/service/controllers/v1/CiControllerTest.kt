@@ -168,17 +168,30 @@ class CiControllerTest {
     }
 
     @ParameterizedTest
-    @ValueSource(booleans = [false, true])
-    fun `Should return a new created sessionId and an empty terminals list only when includeTerminals is false or null`(
+    @ValueSource(booleans = [false])
+    fun `Should return a new created sessionId and an empty terminals list when includeTerminals is false`(
         includeTerminals: Boolean
     ) {
-        val uuid = UUID.randomUUID()
-        val response = PosSessionResponseDto(sessionId = uuid, terminals = emptyList())
+        val response = PosSessionResponseDto(sessionId = UUID.randomUUID(), terminals = emptyList())
 
         given(posTerminalsService.initSession(request, includeTerminals, correlationId))
             .willReturn(Mono.just(response))
 
         initSession(includeTerminals = includeTerminals)
+            .expectStatus()
+            .isOk
+            .expectBody(PosSessionResponseDto::class.java)
+            .isEqualTo(response)
+    }
+
+    @Test
+    fun `Should return a new created sessionId and an empty terminals list when includeTerminals is missing`() {
+        val response = PosSessionResponseDto(sessionId = UUID.randomUUID(), terminals = emptyList())
+
+        given(posTerminalsService.initSession(request, null, correlationId))
+            .willReturn(Mono.just(response))
+
+        initSession()
             .expectStatus()
             .isOk
             .expectBody(PosSessionResponseDto::class.java)
@@ -215,7 +228,9 @@ class CiControllerTest {
             .willReturn(
                 Mono.error(
                     TerminalsNotFoundException(
-                        description = "Terminal list is empty", pspId = "PSP_001")))
+                        description = "Terminal list is empty",
+                        pspId = "PSP_001",
+                        ciFiscalCode = "80001230456")))
 
         initSession(includeTerminals = true)
             .expectStatus()
