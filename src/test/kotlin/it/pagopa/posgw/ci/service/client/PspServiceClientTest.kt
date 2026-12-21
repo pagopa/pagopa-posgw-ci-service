@@ -52,20 +52,20 @@ class PspServiceClientTest {
     private val correlationId: UUID = UUID.randomUUID()
 
     private val request =
-        PosSessionRequestDto()
-            .psp(PspInfoDto().id("PSP_001").broker("INT_123").channel("CANALE_POS"))
-            .creditorInstitution(CreditorInstitutionInfoDto().fiscalCode("80001230456"))
+        PosSessionRequestDto(
+            psp = PspInfoDto(id = "PSP_001", broker = "INT_123", channel = "CANALE_POS"),
+            creditorInstitution = CreditorInstitutionInfoDto(fiscalCode = "80001230456"))
 
     @Test
     fun `Should get the POS terminal list successfully`() {
         val response =
-            PosResponseDto()
-                .terminals(
+            PosResponseDto(
+                terminals =
                     listOf(
-                        PosTerminalDto()
-                            .id("POS00001")
-                            .description("POS 01")
-                            .status(PosTerminalStatusDto.AVAILABLE)))
+                        PosTerminalDto(
+                            id = "POS00001",
+                            description = "POS 01",
+                            status = PosTerminalStatusDto.AVAILABLE)))
         given(pspServiceApi.getPosTerminalList(correlationId, request))
             .willReturn(Mono.just(response))
 
@@ -241,7 +241,7 @@ class PspServiceClientTest {
     @Test
     fun `Should write the OER I-O success log`() {
         given(pspServiceApi.getPosTerminalList(correlationId, request))
-            .willReturn(Mono.just(PosResponseDto().terminals(emptyList())))
+            .willReturn(Mono.just(PosResponseDto(terminals = emptyList())))
 
         val events =
             MdcCapturingAppender.attachTo(PspServiceClient::class.java.name).use {
