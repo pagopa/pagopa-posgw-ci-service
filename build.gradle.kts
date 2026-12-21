@@ -257,10 +257,6 @@ tasks.named("compileKotlin") {
   dependsOn("ci-service-v1", "psp-service-v1", "transaction-handler-v1")
 }
 
-tasks.named("compileJava") {
-  dependsOn("psp-service-v1")
-}
-
 /**
  * Task used to expand application properties with build specific properties such as artifact name
  * and version
