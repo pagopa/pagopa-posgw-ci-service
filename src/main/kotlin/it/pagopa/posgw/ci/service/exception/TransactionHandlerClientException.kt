@@ -14,5 +14,5 @@ class TransactionHandlerClientException(
         RestApiException(
             httpStatusCode = httpStatusCode,
             description = description,
-            title = "PSP service invocation exception")
+            title = "Transaction handler service invocation exception")
 }
