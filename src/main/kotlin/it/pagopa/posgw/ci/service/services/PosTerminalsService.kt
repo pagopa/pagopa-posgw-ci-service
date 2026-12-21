@@ -63,7 +63,9 @@ class PosTerminalsService(
                                             description = t.description,
                                             status = PosTerminalStatusDto.forValue(t.status.value),
                                             statusCode =
-                                                PosTerminalStatusCodeDto.forValue(t.status.value))
+                                                t.statusCode?.let { code ->
+                                                    PosTerminalStatusCodeDto.forValue(code.value)
+                                                })
                                     })
                         } else {
                             // If includeTerminals is false or null, return an empty list of
