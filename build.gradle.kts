@@ -200,7 +200,7 @@ tasks.register<GenerateTask>("psp-service-v1") {
     "https://raw.githubusercontent.com/pagopa/pagopa-infra/v1.984.0/src/domains/posgw-app/api/posgw-psp-service/v1/_openapi.json.tpl"
   )
   outputDir.set(layout.buildDirectory.get().dir("generated").asFile.toString())
-  invokerPackage.set("it.pagopa.generated.posgw.pspservice.client")
+  packageName.set("it.pagopa.generated.posgw.pspservice")
   apiPackage.set("it.pagopa.generated.posgw.pspservice.api")
   modelPackage.set("it.pagopa.generated.posgw.pspservice.model")
   generateApiDocumentation.set(false)
@@ -239,6 +239,7 @@ tasks.register<GenerateTask>("transaction-handler-v1") {
   generateModelTests.set(false)
   generateModelDocumentation.set(false)
   library.set("jvm-spring-webclient")
+  schemaMappings.set(mapOf("AuthorizationCallbackDetails" to "kotlin.Any"))
   modelNameSuffix.set("Dto")
   configOptions.set(
     mapOf(
