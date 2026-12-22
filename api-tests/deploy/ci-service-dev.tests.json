@@ -18,9 +18,11 @@
                 "exec": [
                   "pm.test(\"[pagopa-posgw-ci-service] Get the POS terminal list\", () => {",
                   "    pm.response.to.have.status(200);",
+                  "    // ci-service serializes a missing statusCode as null",
+                  "    const terminals = pm.response.json().terminals.map(t => ({ ...t, statusCode: t.statusCode ?? null }));",
                   "    // hardcoded list served by the DEV APIM psp-service mock",
-                  "    pm.expect(pm.response.json().terminals).to.eql([",
-                  "        { id: \"POS00001\", description: \"POS Sportello 01 - Principale\", status: \"AVAILABLE\" },",
+                  "    pm.expect(terminals).to.eql([",
+                  "        { id: \"POS00001\", description: \"POS Sportello 01 - Principale\", status: \"AVAILABLE\", statusCode: null },",
                   "        { id: \"POS00002\", description: \"POS Sportello 02 - Backup\", status: \"UNAVAILABLE\", statusCode: \"S0002\" },",
                   "        { id: \"POS00003\", description: \"POS Sportello 03\", status: \"MAINTENANCE\", statusCode: \"S0003\" }",
                   "    ]);",
