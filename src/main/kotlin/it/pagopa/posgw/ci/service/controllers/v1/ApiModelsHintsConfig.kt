@@ -40,7 +40,9 @@ class ApiModelsHintsConfig : RuntimeHintsRegistrar {
         val MODEL_PACKAGES =
             listOf(
                 "it.pagopa.generated.posgw.ci.service.v1.model",
-                "it.pagopa.generated.posgw.pspservice.model")
+                "it.pagopa.generated.posgw.pspservice.model",
+                "it.pagopa.generated.posgw.transactionhandler.v1.dto",
+            )
 
         private val MEMBER_CATEGORIES =
             arrayOf(
