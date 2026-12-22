@@ -301,17 +301,152 @@
       "name": "POS session initialization",
       "item": [
         {
-          "name": "Init a POS session with an empty POS terminal list",
+          "name": "Init a POS session including the POS terminal list",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"[pagopa-posgw-ci-service] Init a POS session with an empty POS terminal list\", () => {",
-                  "    pm.response.to.have.status(404);",
-                  "    pm.expect(pm.response.json().status).to.eql(404);",
-                  "    pm.expect(pm.response.json().title).to.eql(\"Terminal list is empty\");",
+                  "pm.test(\"[pagopa-posgw-ci-service] Init a POS session including the POS terminal list\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().sessionId).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+                  "    // ci-service serializes a missing statusCode as null",
+                  "    const terminals = pm.response.json().terminals.map(t => ({ ...t, statusCode: t.statusCode ?? null }));",
+                  "    // hardcoded list served by the DEV APIM psp-service mock",
+                  "    pm.expect(terminals).to.eql([",
+                  "        { id: \"POS00001\", description: \"POS Sportello 01 - Principale\", status: \"AVAILABLE\", statusCode: null },",
+                  "        { id: \"POS00002\", description: \"POS Sportello 02 - Backup\", status: \"UNAVAILABLE\", statusCode: \"S0002\" },",
+                  "        { id: \"POS00003\", description: \"POS Sportello 03\", status: \"MAINTENANCE\", statusCode: \"S0003\" }",
+                  "    ]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-correlation-id",
+                "value": "{{$guid}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{HOSTNAME}}{{BASE_PATH}}/pos/sessions?includeTerminals=true",
+              "host": [
+                "{{HOSTNAME}}{{BASE_PATH}}"
+              ],
+              "path": [
+                "pos",
+                "sessions"
+              ],
+              "query": [
+                {
+                  "key": "includeTerminals",
+                  "value": "true"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"psp\": {\n    \"id\": \"PSP_001\",\n    \"broker\": \"INT_123\",\n    \"channel\": \"CANALE_POS\"\n  },\n  \"creditorInstitution\": {\n    \"fiscalCode\": \"{{CI_FISCAL_CODE}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Init a POS session without the POS terminal list",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[pagopa-posgw-ci-service] Init a POS session without the POS terminal list\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().sessionId).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+                  "    pm.expect(pm.response.json().terminals).to.eql([]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-correlation-id",
+                "value": "{{$guid}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{HOSTNAME}}{{BASE_PATH}}/pos/sessions?includeTerminals=false",
+              "host": [
+                "{{HOSTNAME}}{{BASE_PATH}}"
+              ],
+              "path": [
+                "pos",
+                "sessions"
+              ],
+              "query": [
+                {
+                  "key": "includeTerminals",
+                  "value": "false"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"psp\": {\n    \"id\": \"PSP_001\",\n    \"broker\": \"INT_123\",\n    \"channel\": \"CANALE_POS\"\n  },\n  \"creditorInstitution\": {\n    \"fiscalCode\": \"{{CI_FISCAL_CODE}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Init a POS session without includeTerminals",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[pagopa-posgw-ci-service] Init a POS session without includeTerminals\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().sessionId).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+                  "    pm.expect(pm.response.json().terminals).to.eql([]);",
                   "});"
                 ]
               }
@@ -344,6 +479,70 @@
               "path": [
                 "pos",
                 "sessions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"psp\": {\n    \"id\": \"PSP_001\",\n    \"broker\": \"INT_123\",\n    \"channel\": \"CANALE_POS\"\n  },\n  \"creditorInstitution\": {\n    \"fiscalCode\": \"{{CI_FISCAL_CODE}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Init a POS session with an empty POS terminal list",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"[pagopa-posgw-ci-service] Init a POS session with an empty POS terminal list\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().sessionId).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+                  "    pm.expect(pm.response.json().terminals).to.eql([]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-correlation-id",
+                "value": "{{$guid}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{HOSTNAME}}{{BASE_PATH}}/pos/sessions?includeTerminals=true",
+              "host": [
+                "{{HOSTNAME}}{{BASE_PATH}}"
+              ],
+              "path": [
+                "pos",
+                "sessions"
+              ],
+              "query": [
+                {
+                  "key": "includeTerminals",
+                  "value": "true"
+                }
               ]
             },
             "body": {
