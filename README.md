@@ -141,6 +141,23 @@ newman run api-tests/code-review/<chosen-test>.tests.json \
    --reporter-junit-export Results/<chosen-test>-TEST.xml
 ```
 
+#### API testing
+
+The [Postman](https://www.postman.com/) collection `api-tests/deploy/ci-service-dev.tests.json` calls the service
+through APIM. The deploy pipeline runs it with [newman](https://github.com/postmanlabs/newman) in the `API_DEV_test`
+stage after each DEV deploy. The ci-service API does not require a subscription key yet.
+
+On DEV, psp-service is replaced by an APIM mock with hardcoded responses, selected by the creditor institution fiscal
+code (`77777777771` empty terminal list, `77777777772` psp-service error, any other value 3 terminals). The mock is
+defined in pagopa-infra, `src/domains/posgw-app/api/posgw-psp-service/v1/README.md`.
+
+To run it manually against DEV:
+
+```shell
+npx newman run api-tests/deploy/ci-service-dev.tests.json \
+  -e api-tests/deploy/ci-service-dev.env.json
+```
+
 ### Pos-gateway Common Library
 
 The service uses the `posgw-common` library which is distributed via GitHub Packages. The library version is configured
