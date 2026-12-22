@@ -37,9 +37,11 @@ class CiController(private val posTerminalsService: PosTerminalsService) : PosAp
         xCorrelationId: UUID,
         posSessionRequestDto: PosSessionRequestDto,
         includeTerminals: Boolean?
-    ): ResponseEntity<PosSessionResponseDto> {
-        TODO("Not yet implemented")
-    }
+    ): ResponseEntity<PosSessionResponseDto> =
+        posTerminalsService
+            .initSession(posSessionRequestDto, includeTerminals, xCorrelationId)
+            .map { ResponseEntity.ok(it) }
+            .awaitSingle()
 
     override suspend fun ciNotifyAuthorizationOutcome(
         sessionId: UUID,
