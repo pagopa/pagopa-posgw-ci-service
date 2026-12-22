@@ -4,7 +4,6 @@ import it.pagopa.generated.posgw.ci.service.v1.model.ProblemJsonDto
 import it.pagopa.posgw.ci.service.exception.ApiError
 import it.pagopa.posgw.ci.service.exception.PspServiceClientException
 import it.pagopa.posgw.ci.service.exception.RestApiException
-import it.pagopa.posgw.ci.service.exception.TerminalsNotFoundException
 import it.pagopa.posgw.ci.service.exception.TransactionHandlerClientException
 import it.pagopa.posgw.common.utils.LogTracingUtils
 import org.slf4j.Logger
@@ -103,21 +102,6 @@ class ExceptionHandler {
             HttpStatus.BAD_REQUEST.value(),
             HttpStatus.BAD_REQUEST.reasonPhrase,
             "Input request is not valid")
-    }
-
-    /** TerminalsNotFoundException exception handler */
-    @ExceptionHandler(TerminalsNotFoundException::class)
-    fun handleException(e: TerminalsNotFoundException): ResponseEntity<ProblemJsonDto> {
-        LogTracingUtils.loggerTracingUtils()
-            .failure()
-            .dependency(LogTracingUtils.POS_INTERFACE_POSGTW)
-            .details(mapOf("psp_id" to e.pspId, "ci_fiscal_code" to e.ciFiscalCode))
-            .logError(
-                logger,
-                e,
-                e.description,
-            )
-        return toResponse(e.toRestException())
     }
 
     private fun logFailure(e: Exception) {

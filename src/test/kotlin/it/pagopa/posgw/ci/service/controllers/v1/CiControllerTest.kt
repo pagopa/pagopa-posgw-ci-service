@@ -9,7 +9,6 @@ import it.pagopa.generated.posgw.ci.service.v1.model.PosTerminalStatusDto
 import it.pagopa.generated.posgw.ci.service.v1.model.PspInfoDto
 import it.pagopa.posgw.ci.service.client.PspServiceClient.Companion.Operation
 import it.pagopa.posgw.ci.service.exception.PspServiceClientException
-import it.pagopa.posgw.ci.service.exception.TerminalsNotFoundException
 import it.pagopa.posgw.ci.service.exception.TransactionHandlerClientException
 import it.pagopa.posgw.ci.service.exceptionhandler.ExceptionHandler
 import it.pagopa.posgw.ci.service.services.PosTerminalsService
@@ -220,26 +219,6 @@ class CiControllerTest {
             .isEqualTo(status)
             .jsonPath("$.detail")
             .isEqualTo("transaction-handler-service error")
-    }
-
-    @Test
-    fun `Should return 404 when no terminals are found during initSession call`() {
-        given(posTerminalsService.initSession(request, true, correlationId))
-            .willReturn(
-                Mono.error(
-                    TerminalsNotFoundException(
-                        description = "Terminal list is empty",
-                        pspId = "PSP_001",
-                        ciFiscalCode = "80001230456")))
-
-        initSession(includeTerminals = true)
-            .expectStatus()
-            .isEqualTo(404)
-            .expectBody()
-            .jsonPath("$.status")
-            .isEqualTo(404)
-            .jsonPath("$.detail")
-            .isEqualTo("Terminal list is empty")
     }
 
     @Test

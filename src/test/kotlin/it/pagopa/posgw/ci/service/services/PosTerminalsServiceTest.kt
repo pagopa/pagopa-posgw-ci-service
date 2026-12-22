@@ -22,12 +22,10 @@ import it.pagopa.generated.posgw.transactionhandler.v1.dto.PspInfoDto as Transac
 import it.pagopa.posgw.ci.service.client.PspServiceClient
 import it.pagopa.posgw.ci.service.client.TransactionHandlerClient
 import it.pagopa.posgw.ci.service.exception.PspServiceClientException
-import it.pagopa.posgw.ci.service.exception.TerminalsNotFoundException
 import java.util.UUID
 import org.junit.jupiter.api.Test
 import org.mockito.BDDMockito.given
 import org.mockito.Mockito.mock
-import org.mockito.Mockito.verifyNoInteractions
 import org.springframework.http.HttpStatus
 import reactor.core.publisher.Mono
 import reactor.test.StepVerifier
@@ -146,6 +144,16 @@ class PosTerminalsServiceTest {
                     fiscalCode = "80001230456", logicalOffice = "OFFICE_01", workstation = "WS_01"),
             terminalIds = listOf("POS00001", "POS00002"))
 
+    private val expectedTransactionHandlerRequestWithNoTerminals =
+        TransactionHandlerPosSessionRequestDto(
+            psp =
+                TransactionHandlerPspInfoDto(
+                    id = "PSP_001", broker = "INT_123", channel = "CANALE_POS"),
+            creditorInstitution =
+                TransactionHandlerCreditorInstitutionInfoDto(
+                    fiscalCode = "80001230456", logicalOffice = "OFFICE_01", workstation = "WS_01"),
+            terminalIds = emptyList())
+
     @Test
     fun `Should create a new session and return the terminal list and sessionId`() {
         given(pspServiceClient.getPosTerminalList(expectedPspServiceRequest, correlationId))
@@ -192,13 +200,19 @@ class PosTerminalsServiceTest {
     }
 
     @Test
-    fun `Should fail with terminals not found when psp-service returns no terminals`() {
+    fun `Should return a response with empty list when psp-service returns no terminals`() {
         given(pspServiceClient.getPosTerminalList(expectedPspServiceRequest, correlationId))
             .willReturn(Mono.just(PspServicePosResponseDto(terminals = emptyList())))
 
+        given(
+                transactionHandlerClient.createSession(
+                    expectedTransactionHandlerRequestWithNoTerminals, correlationId))
+            .willReturn(Mono.just(transactionHandlerResponse))
+
         StepVerifier.create(service.initSession(request, true, correlationId))
-            .expectError(TerminalsNotFoundException::class.java)
-            .verify()
-        verifyNoInteractions(transactionHandlerClient)
+            .expectNext(
+                PosSessionResponseDto(
+                    sessionId = transactionHandlerResponse.sessionId, terminals = emptyList()))
+            .verifyComplete()
     }
 }
