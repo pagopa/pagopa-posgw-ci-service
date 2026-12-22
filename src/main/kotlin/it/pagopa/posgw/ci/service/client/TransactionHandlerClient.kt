@@ -44,6 +44,7 @@ class TransactionHandlerClient(private val transactionHandlerApi: PagopaPosGatew
                         mapOf(
                             "path" to Operation.POST_SESSION.path,
                             "organization_fiscal_code" to request.creditorInstitution.fiscalCode,
+                            "psp_id" to request.psp.id,
                             "operation" to Operation.POST_SESSION.name,
                             "session_id" to it.sessionId.toString(),
                         ))

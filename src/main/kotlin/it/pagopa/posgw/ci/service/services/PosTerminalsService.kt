@@ -12,7 +12,6 @@ import it.pagopa.posgw.ci.service.exception.TerminalsNotFoundException
 import it.pagopa.posgw.ci.service.mapper.toCiResponse
 import it.pagopa.posgw.ci.service.mapper.toPosSessionRequestTransactionHandlerDto
 import it.pagopa.posgw.ci.service.mapper.toPspServiceRequest
-import it.pagopa.posgw.common.utils.LogTracingUtils
 import java.util.UUID
 import kotlin.collections.emptyList
 import org.slf4j.Logger
@@ -81,17 +80,5 @@ class PosTerminalsService(
                                 terminals = emptyList())
                         }
                     }
-            }
-            .doOnNext {
-                LogTracingUtils.loggerTracingUtils()
-                    .dependency(LogTracingUtils.TRANSACTION_HANDLER_POSGTW_DEPENDENCY)
-                    .details(
-                        mapOf(
-                            "psp_id" to posSessionRequestDto.psp.id,
-                            "organization_fiscal_code" to
-                                posSessionRequestDto.creditorInstitution.fiscalCode,
-                        ))
-                    .success()
-                    .logInfo(logger, "POS session created successfully")
             }
 }
