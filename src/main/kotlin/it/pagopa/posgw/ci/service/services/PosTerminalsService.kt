@@ -8,7 +8,6 @@ import it.pagopa.generated.posgw.ci.service.v1.model.PosTerminalStatusCodeDto
 import it.pagopa.generated.posgw.ci.service.v1.model.PosTerminalStatusDto
 import it.pagopa.posgw.ci.service.client.PspServiceClient
 import it.pagopa.posgw.ci.service.client.TransactionHandlerClient
-import it.pagopa.posgw.ci.service.exception.TerminalsNotFoundException
 import it.pagopa.posgw.ci.service.mapper.toCiResponse
 import it.pagopa.posgw.ci.service.mapper.toPosSessionRequestTransactionHandlerDto
 import it.pagopa.posgw.ci.service.mapper.toPspServiceRequest
@@ -42,17 +41,9 @@ class PosTerminalsService(
     ): Mono<PosSessionResponseDto> =
         pspServiceClient
             .getPosTerminalList(posSessionRequestDto.toPspServiceRequest(), xCorrelationId)
-            .filter { it.terminals.isNotEmpty() }
-            .switchIfEmpty(
-                // If the list is empty, 404 error will be returned
-                Mono.error(
-                    TerminalsNotFoundException(
-                        "Terminal list is empty",
-                        posSessionRequestDto.psp.id,
-                        posSessionRequestDto.creditorInstitution.fiscalCode)))
-            .flatMap {
-                val terminals = it.terminals
-                val terminalsIdsList = terminals.map { terminal -> terminal.id }
+            .flatMap { posResponse ->
+                val terminals = posResponse.terminals
+                val terminalsIdsList = terminals.map { it.id }
                 val posRequestTransactionHandler =
                     posSessionRequestDto.toPosSessionRequestTransactionHandlerDto(terminalsIdsList)
                 transactionHandlerClient
